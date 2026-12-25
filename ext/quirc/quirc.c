@@ -3,22 +3,28 @@
 
 static VALUE mQuirc, cDecoder, cResult;
 
-static void decoder_free(struct quirc *qr) {
-    quirc_destroy(qr);
+static void decoder_free(void *ptr) {
+    quirc_destroy((struct quirc *) ptr);
 }
+
+static const rb_data_type_t decoder_type = {
+    .wrap_struct_name = "Quirc::Decoder",
+    .function = { .dfree = decoder_free },
+    .flags = RUBY_TYPED_FREE_IMMEDIATELY,
+};
 
 static VALUE decoder_alloc(VALUE self) {
     struct quirc *qr = quirc_new();
     if (qr == NULL) {
         rb_raise(rb_const_get(rb_cObject, rb_intern("NoMemoryError")), "Could not allocate memory");
     }
-    return Data_Wrap_Struct(self, NULL, decoder_free, qr);
+    return TypedData_Wrap_Struct(self, &decoder_type, qr);
 }
 
 static VALUE decoder_m_initialize(VALUE self, VALUE width, VALUE height) {
     struct quirc *qr;
 
-    Data_Get_Struct(self, struct quirc, qr);
+    TypedData_Get_Struct(self, struct quirc, &decoder_type, qr);
     if (quirc_resize(qr, NUM2INT(width), NUM2INT(height)) < 0) {
         rb_raise(rb_const_get(rb_cObject, rb_intern("NoMemoryError")), "Could not allocate memory");
     }
@@ -36,7 +42,7 @@ static VALUE decoder_m_decode(VALUE self, VALUE image) {
     VALUE results;
 
     Check_Type(image, T_STRING);
-    Data_Get_Struct(self, struct quirc, qr);
+    TypedData_Get_Struct(self, struct quirc, &decoder_type, qr);
 
     buffer = quirc_begin(qr, &width, &height);
     size = width * height;

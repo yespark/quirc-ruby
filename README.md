@@ -1,5 +1,7 @@
 # Quirc bindings for Ruby
 
+> Fork of [middagj/quirc-ruby](https://github.com/middagj/quirc-ruby) (archived), kept so the C extension compiles on Ruby 4.1+.
+
 [Quirc](https://github.com/dlbeer/quirc) is a small C library for extracting and decode QR codes from images.
 This project is a Ruby binding for that library with the library embedded.
 
